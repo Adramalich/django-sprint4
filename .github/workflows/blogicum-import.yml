@@ -1,0 +1,27 @@
+name: Import Blogicum
+on:
+  push:
+    branches: [blogicum-import]
+    paths: [.github/workflows/blogicum-import.yml]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'Adramalich/django-sprint4'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Commit Blogicum to main
+        shell: bash
+        run: |
+          unzip -q django-sprint4-main.zip 'django-sprint4-main/blogicum/*' -d "$RUNNER_TEMP"
+          test -f "$RUNNER_TEMP/django-sprint4-main/blogicum/manage.py"
+          git switch -c import-main origin/main
+          test ! -e blogicum
+          cp -a "$RUNNER_TEMP/django-sprint4-main/blogicum" ./blogicum
+          git add -- blogicum
+          git diff --cached --check
+          git -c user.name=Adramalich -c user.email=228426948+Adramalich@users.noreply.github.com commit -m 'Complete Blogicum part 3'
+          git push origin HEAD:main
